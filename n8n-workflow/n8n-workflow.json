@@ -1,0 +1,157 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "7bff6c78-286c-4c43-a183-dba82f6b5e3a",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "855fc4d1-3ba6-4d5f-bcfc-e388235e6690",
+      "name": "Webhook",
+      "webhookId": "7bff6c78-286c-4c43-a183-dba82f6b5e3a"
+    },
+    {
+      "parameters": {
+        "tableId": "leads",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "nome",
+              "fieldValue": "={{ $('Webhook').item.json.body.nome }}"
+            },
+            {
+              "fieldId": "email",
+              "fieldValue": "={{ $('Webhook').item.json.body.email }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "cde1caa6-fcc4-4577-8702-2d174c5fa1af",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "5y8la0CcHQ3E1XEu",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b4082163-2d8c-482d-b5ac-99d775b9c02f",
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "60741796-cbac-4fcd-a8d2-3944d483663b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=Novo Lead no Supabase!\nNome: {{ $json.nome }}\nE-mail: {{ $json.email }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "24182306-81e3-4d4c-a6db-2deae7b33d4f",
+      "name": "Discord",
+      "webhookId": "a5865cb4-80b8-4ba9-8acd-bdf0974dfa29",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "ceTNhGdZYSX6LdXQ",
+          "name": "Discord Webhook account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a8d6eb88-4a9b-461e-9010-e8bd9a7bfd94",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c98e89de248b1e77b4161a241ff11253e1e6482c9ac0016a435e8928c5d21fc8"
+  },
+  "id": "HtDXsse1GfPIX3A3",
+  "tags": []
+}
